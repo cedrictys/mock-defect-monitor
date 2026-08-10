@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- macOS launchd job: post the defect report to Slack every weekday at 7 AM.
+     Copy to ~/Library/LaunchAgents/, fill in the placeholders, then:
+       launchctl load ~/Library/LaunchAgents/com.example.defect-dashboard.plist
+     Do NOT commit a copy with real secrets filled in. -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.example.defect-dashboard</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/YOUR_USERNAME/.local/bin/uv</string>
+        <string>run</string>
+        <string>--directory</string>
+        <string>/Users/YOUR_USERNAME/path/to/defect-dashboard-mcp</string>
+        <string>python</string>
+        <string>scripts/post_to_slack.py</string>
+    </array>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>SLACK_WEBHOOK_URL</key>
+        <string>https://hooks.slack.com/services/YOUR/WEBHOOK/URL</string>
+        <key>DASHBOARD_BASE_URL</key>
+        <string>https://your-dashboard.example.com</string>
+        <key>DASHBOARD_USER</key>
+        <string>your.username</string>
+        <key>DASHBOARD_TOKEN</key>
+        <string>your-api-token</string>
+        <key>TEAM_NAMES</key>
+        <string>Aurora,Borealis</string>
+        <key>TEAM_CATEGORIES</key>
+        <string>AURORA,BOREALIS</string>
+    </dict>
+
+    <!-- Weekdays (Mon=1 .. Fri=5) at 07:00 -->
+    <key>StartCalendarInterval</key>
+    <array>
+        <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>0</integer></dict>
+        <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>0</integer></dict>
+        <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>0</integer></dict>
+        <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>0</integer></dict>
+        <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>0</integer></dict>
+    </array>
+
+    <key>StandardOutPath</key>
+    <string>/tmp/defect-dashboard.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/defect-dashboard-error.log</string>
+    <key>RunAtLoad</key>
+    <false/>
+</dict>
+</plist>
